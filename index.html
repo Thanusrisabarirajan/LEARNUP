@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ReelLearn</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--brown-dark:#3d2410;--brown-mid:#7a5030;--card-bg:rgba(252,246,236,0.92);--green:#4a8a4a;--red:#a03020;--radius:22px;}
+html,body{height:100%;overflow:hidden;background:#c4b09a;}
+body{display:flex;justify-content:center;align-items:center;font-family:'Lora',serif;}
+
+/* ── PHONE ── */
+#phone{width:360px;height:720px;position:relative;overflow:hidden;border-radius:38px;box-shadow:0 40px 100px rgba(0,0,0,0.32),0 0 0 1px rgba(0,0,0,0.08);background:linear-gradient(155deg,#d4bfa0 0%,#c8a87a 40%,#b89060 70%,#c4aa80 100%);}
+#grain{position:absolute;inset:0;border-radius:38px;pointer-events:none;z-index:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");opacity:0.7;}
+.blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0;}
+.blob1{width:200px;height:200px;background:rgba(180,130,75,0.28);bottom:50px;left:-50px;filter:blur(35px);}
+.blob2{width:160px;height:160px;background:rgba(205,165,100,0.22);top:70px;right:-35px;filter:blur(28px);}
+.blob3{width:110px;height:110px;background:rgba(160,110,55,0.2);top:250px;left:15px;filter:blur(22px);}
+.sp{position:absolute;pointer-events:none;z-index:6;opacity:0.6;}
+.sp1{top:64px;left:18px;}.sp2{top:44px;right:38px;}.sp3{bottom:158px;right:18px;}
+
+/* ── TOPBAR ── */
+#topbar{position:absolute;top:0;left:0;right:0;z-index:50;padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:center;background:rgba(244,234,216,0.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(160,120,70,0.18);}
+.logo{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;letter-spacing:2.5px;color:var(--brown-dark);text-transform:uppercase;}
+.badges{display:flex;gap:7px;}
+.badge{padding:4px 11px;border-radius:22px;font-family:'Lora',serif;font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;}
+.b-streak{background:rgba(210,140,40,0.18);color:#8a3a08;border:1px solid rgba(180,110,30,0.28);}
+.b-score{background:rgba(60,130,60,0.15);color:#2a6a2a;border:1px solid rgba(50,110,50,0.28);}
+
+/* ── DIFF BAR ── */
+#diff-bar{position:absolute;top:57px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:4px;background:rgba(240,228,210,0.82);border-radius:22px;padding:4px;backdrop-filter:blur(10px);border:1px solid rgba(160,120,70,0.18);white-space:nowrap;}
+.db{padding:4px 13px;border-radius:18px;font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;border:none;cursor:pointer;color:rgba(80,50,20,0.42);background:transparent;font-family:'Lora',serif;transition:all 0.22s;}
+.db.on{color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.db[data-d="Easy"].on{background:#4a8a4a;}
+.db[data-d="Medium"].on{background:#b06030;}
+.db[data-d="Hard"].on{background:#a03030;}
+
+/* ── REEL ── */
+#reel{position:absolute;inset:0;overflow:hidden;border-radius:38px;z-index:5;}
+#reel-track{position:absolute;left:0;right:0;top:0;will-change:transform;}
+.reel-slide{width:360px;height:720px;position:relative;display:flex;align-items:flex-end;}
+.slide-body{width:100%;padding:0 16px 92px;z-index:5;}
+.q-card{background:var(--card-bg);backdrop-filter:blur(20px);border-radius:var(--radius);border:1px solid rgba(175,135,85,0.3);padding:20px 18px 18px;box-shadow:0 10px 40px rgba(90,50,10,0.16),0 1px 0 rgba(255,255,255,0.55) inset;}
+.cat-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.cat-pill{padding:4px 11px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-family:'Lora',serif;border:1px solid;}
+.diff-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.diff-label{font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;font-family:'Lora',serif;}
+.q-text{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--brown-dark);line-height:1.55;margin-bottom:15px;}
+.ans-input-row{display:flex;gap:8px;}
+.ans-input{flex:1;background:rgba(255,250,242,0.94);border:1.5px solid rgba(160,110,60,0.32);border-radius:13px;padding:11px 14px;color:var(--brown-dark);font-size:13px;font-family:'Lora',serif;outline:none;transition:border 0.2s;min-width:0;}
+.ans-input:focus{border-color:rgba(130,80,30,0.68);box-shadow:0 0 0 3px rgba(160,110,60,0.1);}
+.ans-input::placeholder{color:rgba(130,90,50,0.38);}
+.ans-input:disabled{background:rgba(232,218,198,0.7);color:#999;}
+.check-btn{padding:11px 16px;border-radius:13px;border:none;background:#7a5030;color:#fff8f0;font-size:12px;font-weight:700;cursor:pointer;font-family:'Lora',serif;box-shadow:0 3px 10px rgba(80,40,10,0.28);white-space:nowrap;flex-shrink:0;transition:opacity 0.15s,transform 0.1s;}
+.check-btn:active{transform:scale(0.96);}
+.check-btn:disabled{opacity:0.32;cursor:default;box-shadow:none;}
+.feedback{font-size:12px;font-weight:700;min-height:18px;margin-top:8px;font-family:'Lora',serif;}
+.fb-wrong{color:var(--red);}.fb-correct{color:var(--green);}
+.offer-row{display:flex;gap:8px;margin-top:8px;}
+.offer-btn{flex:1;padding:10px 0;border-radius:12px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:'Lora',serif;transition:opacity 0.15s;}
+.try-btn{background:rgba(215,195,165,0.65);color:#5a3820;border:1px solid rgba(160,120,70,0.28);}
+.show-btn{background:rgba(200,95,75,0.2);color:#a03020;border:1px solid rgba(180,70,50,0.28);}
+.ans-reveal{background:rgba(220,244,220,0.85);border:1.5px solid rgba(60,140,60,0.3);border-radius:14px;padding:13px 15px;margin-top:9px;animation:slideUp 0.28s ease;}
+.correct-banner{background:rgba(218,242,218,0.85);border:1.5px solid rgba(60,140,60,0.32);border-radius:14px;padding:12px 15px;margin-top:9px;animation:slideUp 0.25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.reveal-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green);margin-bottom:5px;font-family:'Lora',serif;display:flex;align-items:center;gap:5px;}
+.chk-ic{width:15px;height:15px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chk-ic svg{width:8px;height:8px;stroke:#fff;stroke-width:2.5;fill:none;}
+.reveal-ans{font-size:15px;font-weight:700;color:var(--brown-dark);font-family:'Playfair Display',serif;margin-bottom:5px;}
+.reveal-exp{font-size:12px;color:#3a6a3a;line-height:1.6;font-family:'Lora',serif;}
+.reveal-why{font-size:11px;color:#7a4a3a;line-height:1.6;font-family:'Lora',serif;margin-top:7px;padding-top:7px;border-top:1px solid rgba(60,140,60,0.2);}
+.reveal-why b{color:#9a3020;}
+
+/* ── RAIL ── */
+#rail{position:absolute;right:12px;bottom:100px;z-index:20;display:flex;flex-direction:column;gap:12px;}
+.r-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(160,120,70,0.26);background:rgba(250,242,228,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.16s;gap:2px;backdrop-filter:blur(10px);box-shadow:0 3px 14px rgba(100,60,20,0.14);font-size:16px;}
+.r-btn:hover{transform:scale(1.08);}
+.r-btn.saved{border-color:#c07030;background:rgba(255,215,145,0.48);}
+.r-lbl{font-size:8px;color:#8a6040;font-weight:700;font-family:'Lora',serif;}
+
+/* ── SWIPE HINT ── */
+#swipe-hint{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:bobble 2s ease-in-out infinite;}
+@keyframes bobble{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
+#arr-up{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;opacity:0;transition:opacity 0.3s;}
+
+/* ── BOTTOM NAV ── */
+#bnav{position:absolute;bottom:0;left:0;right:0;z-index:50;height:70px;display:flex;align-items:center;justify-content:space-around;background:rgba(244,234,216,0.94);border-top:1px solid rgba(160,120,70,0.2);padding-bottom:4px;backdrop-filter:blur(16px);}
+.n-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 16px;border-radius:14px;transition:background 0.15s;}
+.n-item:hover{background:rgba(200,160,100,0.14);}
+.n-icon{font-size:19px;opacity:0.28;transition:opacity 0.2s;}
+.n-txt{font-size:8px;font-weight:700;color:rgba(100,60,20,0.35);letter-spacing:0.8px;text-transform:uppercase;font-family:'Lora',serif;transition:color 0.2s;}
+.n-item.on .n-icon{opacity:1;}
+.n-item.on .n-txt{color:var(--brown-dark);}
+
+/* ── CODING BTN in nav (special) ── */
+.n-item.code-btn{background:rgba(42,90,138,0.12);border:1px solid rgba(42,90,138,0.25);border-radius:16px;}
+.n-item.code-btn.on{background:rgba(42,90,138,0.22);border-color:rgba(42,90,138,0.45);}
+.n-item.code-btn .n-icon{color:#2a5a8a;}
+.n-item.code-btn .n-txt{color:#2a5a8a;opacity:0.7;}
+.n-item.code-btn.on .n-txt{color:#1a3a6a;opacity:1;}
+
+/* ── CODING LANGUAGE PICKER ── */
+#lang-picker{position:absolute;inset:0;z-index:80;border-radius:38px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(244,234,216,0.97);backdrop-filter:blur(20px);}
+#lang-picker.show{display:flex;}
+.lp-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--brown-dark);text-align:center;line-height:1.4;}
+.lp-sub{font-size:13px;color:var(--brown-mid);font-family:'Lora',serif;text-align:center;}
+.lp-btns{display:flex;flex-direction:column;gap:14px;width:260px;}
+.lp-btn{padding:16px 24px;border-radius:18px;border:none;cursor:pointer;font-family:'Playfair Display',serif;font-size:16px;font-weight:600;transition:all 0.2s;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.lp-btn:hover{transform:scale(1.03);}
+.lp-btn.py{background:rgba(53,114,165,0.15);color:#1a4a7a;border:1.5px solid rgba(53,114,165,0.35);}
+.lp-btn.java{background:rgba(176,96,48,0.15);color:#7a3a10;border:1.5px solid rgba(176,96,48,0.35);}
+.lp-btn.cpp{background:rgba(42,122,100,0.15);color:#1a5a40;border:1.5px solid rgba(42,122,100,0.35);}
+.lp-icon{font-size:24px;}
+.lp-btn-txt{display:flex;flex-direction:column;text-align:left;}
+.lp-btn-name{font-size:15px;font-weight:700;}
+.lp-btn-desc{font-size:11px;font-weight:400;opacity:0.7;font-family:'Lora',serif;margin-top:2px;}
+.lp-back{font-size:12px;color:var(--brown-mid);font-family:'Lora',serif;cursor:pointer;text-decoration:underline;margin-top:4px;}
+
+/* ── CODING REEL ── */
+#code-reel-wrap{position:absolute;inset:0;z-index:80;border-radius:38px;display:none;flex-direction:column;background:linear-gradient(155deg,#0d1f35 0%,#1a3a5a 50%,#0d2a40 100%);}
+#code-reel-wrap.show{display:flex;}
+#code-topbar{position:absolute;top:0;left:0;right:0;z-index:95;padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,25,45,0.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(80,130,180,0.2);}
+.code-logo{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;letter-spacing:2px;color:#a0c8f0;text-transform:uppercase;}
+.code-lang-badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Lora',serif;background:rgba(80,140,200,0.2);color:#78b8f0;border:1px solid rgba(80,140,200,0.3);}
+#code-diff-bar{position:absolute;top:57px;left:50%;transform:translateX(-50%);z-index:95;display:flex;gap:4px;background:rgba(10,25,45,0.7);border-radius:22px;padding:4px;backdrop-filter:blur(10px);border:1px solid rgba(80,130,180,0.2);white-space:nowrap;}
+.cdb{padding:4px 13px;border-radius:18px;font-size:10px;font-weight:700;text-transform:uppercase;border:none;cursor:pointer;color:rgba(160,200,240,0.45);background:transparent;font-family:'Lora',serif;transition:all 0.22s;}
+.cdb.on{color:#fff;}
+.cdb[data-d="Easy"].on{background:#2a6a4a;}
+.cdb[data-d="Medium"].on{background:#7a4020;}
+.cdb[data-d="Hard"].on{background:#7a2020;}
+#code-reel{position:absolute;inset:0;overflow:hidden;border-radius:38px;}
+#code-reel-track{position:absolute;left:0;right:0;top:0;will-change:transform;}
+/* code card style */
+.code-card{background:rgba(15,35,60,0.92);backdrop-filter:blur(20px);border-radius:var(--radius);border:1px solid rgba(80,140,200,0.25);padding:20px 18px 18px;box-shadow:0 10px 40px rgba(0,0,0,0.4);}
+.code-cat-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.code-pill{padding:4px 11px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-family:'Lora',serif;border:1px solid rgba(80,140,200,0.4);color:#78b8f0;background:rgba(80,140,200,0.12);}
+.code-q{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:#e8f4ff;line-height:1.55;margin-bottom:15px;}
+.code-ans-input{flex:1;background:rgba(255,255,255,0.06);border:1.5px solid rgba(80,140,200,0.3);border-radius:13px;padding:11px 14px;color:#e8f4ff;font-size:13px;font-family:'Lora',serif;outline:none;transition:border 0.2s;min-width:0;}
+.code-ans-input:focus{border-color:rgba(120,180,240,0.7);}
+.code-ans-input::placeholder{color:rgba(160,200,240,0.3);}
+.code-ans-input:disabled{opacity:0.5;}
+.code-check-btn{padding:11px 16px;border-radius:13px;border:none;background:#2a5a8a;color:#e8f4ff;font-size:12px;font-weight:700;cursor:pointer;font-family:'Lora',serif;white-space:nowrap;flex-shrink:0;}
+.code-check-btn:disabled{opacity:0.32;cursor:default;}
+.code-reveal{background:rgba(30,80,50,0.5);border:1.5px solid rgba(60,160,80,0.4);border-radius:14px;padding:13px 15px;margin-top:9px;animation:slideUp 0.28s ease;}
+.code-correct{background:rgba(30,80,50,0.4);border:1.5px solid rgba(60,160,80,0.35);border-radius:14px;padding:12px 15px;margin-top:9px;animation:slideUp 0.25s ease;}
+.code-reveal-ans{font-size:14px;font-weight:700;color:#80e8a0;font-family:'Lora',serif;margin-bottom:5px;}
+.code-reveal-exp{font-size:12px;color:#80c8a0;line-height:1.6;font-family:'Lora',serif;}
+.code-reveal-why{font-size:11px;color:#c08080;line-height:1.6;font-family:'Lora',serif;margin-top:7px;padding-top:7px;border-top:1px solid rgba(60,160,80,0.2);}
+.code-fb-wrong{color:#f08080;font-size:12px;font-weight:700;margin-top:8px;font-family:'Lora',serif;}
+.code-fb-correct{color:#60d080;font-size:12px;font-weight:700;margin-top:8px;font-family:'Lora',serif;}
+
+/* ── CODE BOTTOM BACK BTN ── */
+#code-back-bar{position:absolute;bottom:0;left:0;right:0;z-index:95;height:70px;display:flex;align-items:center;justify-content:space-around;background:rgba(10,25,45,0.92);border-top:1px solid rgba(80,130,180,0.2);padding-bottom:4px;backdrop-filter:blur(16px);}
+
+/* ── SHARED ── */
+.spinner-wrap{display:flex;align-items:center;justify-content:center;height:240px;}
+.spin{width:24px;height:24px;border:2.5px solid rgba(120,80,40,0.12);border-top-color:rgba(120,80,40,0.65);border-radius:50%;animation:spin 0.75s linear infinite;}
+.spin-dark{border-color:rgba(80,140,200,0.15);border-top-color:rgba(120,180,240,0.7);}
+@keyframes spin{to{transform:rotate(360deg);}}
+#confetti-layer{position:absolute;inset:0;z-index:100;pointer-events:none;overflow:hidden;border-radius:38px;}
+.cf{position:absolute;animation:fall linear forwards;}
+@keyframes fall{0%{opacity:1;transform:translateY(-20px) rotate(0deg);}100%{opacity:0;transform:translateY(740px) rotate(720deg);}}
+#toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(65,35,8,0.9);border-radius:22px;padding:7px 18px;font-size:12px;color:#fff8f0;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.22s;white-space:nowrap;font-family:'Lora',serif;}
+#toast.show{opacity:1;}
+#bm-view{position:absolute;inset:0;z-index:40;border-radius:38px;overflow-y:auto;display:none;padding:70px 16px 80px;background:rgba(245,236,222,0.95);backdrop-filter:blur(20px);}
+#bm-view.show{display:block;}
+.bm-head{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--brown-dark);margin-bottom:16px;}
+.bm-card{background:rgba(255,250,238,0.9);border:1px solid rgba(165,120,65,0.2);border-radius:16px;padding:14px 16px;margin-bottom:10px;}
+.bm-cat{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;font-family:'Lora',serif;}
+.bm-q{font-size:13px;color:var(--brown-dark);line-height:1.45;margin-bottom:5px;font-family:'Playfair Display',serif;font-weight:500;}
+.bm-a{font-size:11px;color:var(--brown-mid);font-family:'Lora',serif;}
+.no-bm{text-align:center;color:rgba(100,60,20,0.36);font-size:14px;margin-top:80px;line-height:1.9;font-family:'Lora',serif;}
+.progress-bar{position:absolute;top:55px;left:0;right:0;height:2px;background:rgba(160,120,70,0.15);z-index:49;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7a5030,#c09050);transition:width 0.4s;}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="grain"></div>
+  <div class="blob blob1"></div><div class="blob blob2"></div><div class="blob blob3"></div>
+  <div class="sp sp1"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1v3M9 14v3M1 9h3M14 9h3M3.2 3.2l2.1 2.1M12.7 12.7l2.1 2.1M3.2 14.8l2.1-2.1M12.7 5.3l2.1-2.1" stroke="#b08040" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+  <div class="sp sp2"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v2M6 9v2M1 6h2M9 6h2" stroke="#c09050" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+  <div class="sp sp3"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v2.5M7 11.5V14M1 7h2.5M11.5 7H14" stroke="#a87838" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+
+  <!-- MAIN TOP BAR -->
+  <div id="topbar">
+    <div class="logo">ReelLearn</div>
+    <div class="badges">
+      <div class="badge b-streak">&#128293; <span id="sv">0</span></div>
+      <div class="badge b-score">&#10022; <span id="sc">0</span></div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+  <div id="diff-bar">
+    <button class="db on" data-d="Easy">Easy</button>
+    <button class="db" data-d="Medium">Medium</button>
+    <button class="db" data-d="Hard">Hard</button>
+  </div>
+
+  <!-- MAIN REEL -->
+  <div id="reel"><div id="reel-track"></div></div>
+  <div id="arr-up"><div style="font-size:16px;color:rgba(90,55,15,0.28);">&#8593;</div><div style="font-size:8px;letter-spacing:1.5px;color:rgba(90,55,15,0.24);font-weight:700;font-family:'Lora',serif;">PREV</div></div>
+  <div id="swipe-hint"><div style="font-size:18px;color:rgba(90,55,15,0.25);">&#8597;</div><div style="font-size:8px;letter-spacing:1.5px;color:rgba(90,55,15,0.22);font-weight:700;font-family:'Lora',serif;text-transform:uppercase;">Swipe</div></div>
+  <div id="rail">
+    <div class="r-btn" id="bm-btn" onclick="toggleBookmark()"><span>&#128278;</span><div class="r-lbl">Save</div></div>
+    <div class="r-btn" onclick="nextCard()"><span>&#9197;</span><div class="r-lbl">Skip</div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bnav">
+    <div class="n-item on" id="n-feed" onclick="showFeed()"><div class="n-icon">&#9654;</div><div class="n-txt">Feed</div></div>
+    <div class="n-item code-btn" id="n-code" onclick="showLangPicker()"><div class="n-icon">&#128187;</div><div class="n-txt">Coding</div></div>
+    <div class="n-item" id="n-bm" onclick="showBookmarks()"><div class="n-icon">&#128278;</div><div class="n-txt">Saved</div></div>
+  </div>
+
+  <!-- CONFETTI + TOAST -->
+  <div id="confetti-layer"></div>
+  <div id="toast"></div>
+
+  <!-- BOOKMARKS VIEW -->
+  <div id="bm-view"><div class="bm-head">Saved Questions</div><div id="bm-list"></div></div>
+
+  <!-- LANGUAGE PICKER -->
+  <div id="lang-picker">
+    <div class="lp-title">Choose Your<br>Coding Language</div>
+    <div class="lp-sub">Pick a language to start your coding reel</div>
+    <div class="lp-btns">
+      <button class="lp-btn py" onclick="startCoding('Python')">
+        <div class="lp-icon">&#128013;</div>
+        <div class="lp-btn-txt"><div class="lp-btn-name">Python</div><div class="lp-btn-desc">Lists, functions, OOP, built-ins</div></div>
+      </button>
+      <button class="lp-btn java" onclick="startCoding('Java')">
+        <div class="lp-icon">&#9749;</div>
+        <div class="lp-btn-txt"><div class="lp-btn-name">Java</div><div class="lp-btn-desc">OOP, collections, syntax, keywords</div></div>
+      </button>
+      <button class="lp-btn cpp" onclick="startCoding('C++')">
+        <div class="lp-icon">&#9881;</div>
+        <div class="lp-btn-txt"><div class="lp-btn-name">C++</div><div class="lp-btn-desc">Pointers, memory, STL, templates</div></div>
+      </button>
+    </div>
+    <div class="lp-back" onclick="hideLangPicker()">&#8592; Back to Feed</div>
+  </div>
+
+  <!-- CODING REEL -->
+  <div id="code-reel-wrap">
+    <div id="code-topbar">
+      <div class="code-logo">Coding</div>
+      <div class="code-lang-badge" id="code-lang-badge">Python</div>
+    </div>
+    <div id="code-diff-bar">
+      <button class="cdb on" data-d="Easy">Easy</button>
+      <button class="cdb" data-d="Medium">Medium</button>
+      <button class="cdb" data-d="Hard">Hard</button>
+    </div>
+    <div id="code-reel"><div id="code-reel-track"></div></div>
+    <div id="code-back-bar">
+      <div class="n-item" onclick="exitCoding()" style="color:#78b8f0;font-family:'Lora',serif;font-size:12px;font-weight:700;">&#8592; Back</div>
+      <div class="n-item" id="code-bm-btn" onclick="toggleCodeBookmark()" style="font-size:19px;opacity:0.5;">&#128278;</div>
+      <div class="n-item" onclick="nextCodeCard()" style="font-size:19px;opacity:0.5;">&#9197;</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   QUESTION BANKS
+═══════════════════════════════════════════════════ */
+
+// MAIN FEED — No coding questions here
+const MAIN_BANK = [
+// ── ARITHMETIC ──────────────────────────────────────
+{cat:'Arithmetic',diff:'Easy',q:'What is the place value of 6 in 4632?',a:'600',e:'6 is in hundreds position. Place value = 6 × 100 = 600.',w:'Students confuse place value with face value.'},
+{cat:'Arithmetic',diff:'Easy',q:'Which is the smallest prime number?',a:'2',e:'2 is the only even prime and smallest prime.',w:'Many say 1 is prime — 1 has only one factor so it is not prime.'},
+{cat:'Arithmetic',diff:'Easy',q:'Is 0 even or odd?',a:'even',e:'0 is divisible by 2 with remainder 0.',w:'Students think 0 is neither.'},
+{cat:'Arithmetic',diff:'Easy',q:'Sum of first 10 natural numbers?',a:'55',e:'Formula n(n+1)/2 = 10×11/2 = 55.',w:'Students start from 0 instead of 1.'},
+{cat:'Arithmetic',diff:'Medium',q:'How many prime numbers between 1 and 20?',a:'8',e:'Primes: 2,3,5,7,11,13,17,19 — total 8.',w:'Students include 1 or forget 2 is prime.'},
+{cat:'Arithmetic',diff:'Medium',q:'Difference between largest and smallest 3-digit numbers?',a:'899',e:'999 - 100 = 899.',w:'Students take smallest as 001.'},
+{cat:'Arithmetic',diff:'Hard',q:'Unit digit of 7 raised to power 54?',a:'9',e:'Powers of 7 cycle: 7,9,3,1. 54÷4 remainder 2. Unit digit = 9.',w:'Students forget to find remainder by dividing by 4.'},
+{cat:'Arithmetic',diff:'Easy',q:'What is the HCF of 12 and 18?',a:'6',e:'Highest common factor of 12 and 18 is 6.',w:'Students find LCM instead.'},
+{cat:'Arithmetic',diff:'Easy',q:'What is the LCM of 4 and 6?',a:'12',e:'Smallest number divisible by both 4 and 6.',w:'Students multiply 4×6=24.'},
+{cat:'Arithmetic',diff:'Medium',q:'LCM of 3, 4 and 6?',a:'12',e:'12 is divisible by 3, 4 and 6.',w:'Students multiply all three.'},
+{cat:'Arithmetic',diff:'Medium',q:'HCF is 8, LCM is 48, one number is 16. Find the other.',a:'24',e:'Other = HCF×LCM÷first = 8×48÷16 = 24.',w:'Students add instead of using product formula.'},
+{cat:'Arithmetic',diff:'Hard',q:'Three bells ring every 6, 8 and 12 minutes. Together at 12:00. Next together?',a:'12:24',e:'LCM(6,8,12) = 24. Next ring at 12:24.',w:'Students find HCF for interval problems.'},
+{cat:'Arithmetic',diff:'Easy',q:'Square root of 144?',a:'12',e:'12 × 12 = 144.',w:'Students guess 11 or 13.'},
+{cat:'Arithmetic',diff:'Easy',q:'Cube root of 27?',a:'3',e:'3 × 3 × 3 = 27.',w:'Students confuse square root with cube root.'},
+{cat:'Arithmetic',diff:'Easy',q:'Square root of 225?',a:'15',e:'15 × 15 = 225.',w:'Students say 14 or 16.'},
+{cat:'Arithmetic',diff:'Medium',q:'Cube root of 512?',a:'8',e:'8³ = 512.',w:'Students try 7 or 9.'},
+{cat:'Arithmetic',diff:'Easy',q:'Simplify: 18 ÷ 2 + 3 × 4',a:'21',e:'BODMAS: 18÷2=9, 3×4=12, 9+12=21.',w:'Students compute left to right.'},
+{cat:'Arithmetic',diff:'Medium',q:'Simplify: (8+4) × 2 - 6 ÷ 3',a:'22',e:'Brackets first: 12×2 - 2 = 22.',w:'Students forget brackets first.'},
+{cat:'Arithmetic',diff:'Medium',q:'Find value: 3³ + 4² - 5',a:'38',e:'27 + 16 - 5 = 38.',w:'Students compute 3³ as 9.'},
+{cat:'Arithmetic',diff:'Easy',q:'What percentage is 30 of 150?',a:'20%',e:'(30/150)×100 = 20%.',w:'Students invert: 150/30×100.'},
+{cat:'Arithmetic',diff:'Easy',q:'Price went from 200 to 250. Percentage increase?',a:'25%',e:'(50/200)×100 = 25%.',w:'Students divide by new price 250.'},
+{cat:'Arithmetic',diff:'Medium',q:'40% of a number is 80. What is the number?',a:'200',e:'x = 80×100/40 = 200.',w:'Students multiply 80×40.'},
+{cat:'Arithmetic',diff:'Medium',q:'Shirt costs 500. 20% discount. Selling price?',a:'400',e:'Discount=100. SP=500-100=400.',w:'Students add discount instead of subtracting.'},
+{cat:'Arithmetic',diff:'Hard',q:'Population increases 10% yearly. Now 12100. What 2 years ago?',a:'10000',e:'12100 = P×1.1². P = 12100/1.21 = 10000.',w:'Students subtract 10% twice instead of dividing by 1.21.'},
+{cat:'Arithmetic',diff:'Easy',q:'What is 15% of 240?',a:'36',e:'(15/100)×240 = 36.',w:'Students compute 240% of 15.'},
+{cat:'Arithmetic',diff:'Easy',q:'Average of 10, 20, 30, 40, 50?',a:'30',e:'Sum=150, Count=5. Average=30.',w:'Students forget to divide.'},
+{cat:'Arithmetic',diff:'Easy',q:'Average of 5 numbers is 20. Their sum?',a:'100',e:'Sum = Average×Count = 20×5 = 100.',w:'Students divide instead of multiply.'},
+{cat:'Arithmetic',diff:'Medium',q:'Average of 6 numbers is 30. Remove 42. New average?',a:'27.6',e:'Sum=180. New sum=138. New avg=138/5=27.6.',w:'Students keep dividing by 6.'},
+{cat:'Arithmetic',diff:'Hard',q:'Average of 4 numbers is 25. Add 5 to each. New average?',a:'30',e:'Adding 5 to each increases average by 5.',w:'Students recompute everything.'},
+{cat:'Arithmetic',diff:'Easy',q:'Simplify ratio 24:36.',a:'2:3',e:'HCF=12. 24÷12=2, 36÷12=3.',w:'Students divide by wrong number.'},
+{cat:'Arithmetic',diff:'Easy',q:'If 4:7 = x:28, find x.',a:'16',e:'x = 4×28/7 = 16.',w:'Students add instead of cross-multiply.'},
+{cat:'Arithmetic',diff:'Medium',q:'Divide 600 in ratio 3:2.',a:'360 and 240',e:'3/5×600=360, 2/5×600=240.',w:'Students divide 600 by 3 and 2 separately.'},
+{cat:'Arithmetic',diff:'Hard',q:'Rs 1200 divided in ratio 2:3:5. What does C get?',a:'600',e:'C = 5/10×1200 = 600.',w:'Students give C 5/8 of total.'},
+{cat:'Arithmetic',diff:'Easy',q:'CP = 200, SP = 250. Profit?',a:'50',e:'Profit = SP - CP = 50.',w:'Students reverse subtraction.'},
+{cat:'Arithmetic',diff:'Easy',q:'CP = 400, SP = 360. Loss percentage?',a:'10%',e:'Loss=40. (40/400)×100=10%.',w:'Students divide by SP instead of CP.'},
+{cat:'Arithmetic',diff:'Medium',q:'Buy for 500 at 20% profit. SP?',a:'600',e:'SP = 500 + 100 = 600.',w:'Students compute 20% of SP.'},
+{cat:'Arithmetic',diff:'Medium',q:'SP is 660 with 10% profit. CP?',a:'600',e:'CP = 660×100/110 = 600.',w:'Students subtract 10% of 660.'},
+{cat:'Arithmetic',diff:'Hard',q:'Two items at 99 each: one 10% profit, one 10% loss. Overall?',a:'loss of 2',e:'CP1=90, CP2=110. Total CP=200, SP=198. Loss=2.',w:'Students think it cancels out.'},
+{cat:'Arithmetic',diff:'Easy',q:'A does work in 10 days. Work in 1 day?',a:'1/10',e:'In 1 day A does 1/10 of work.',w:'Students say 10.'},
+{cat:'Arithmetic',diff:'Medium',q:'A finishes in 10 days, B in 15. Together?',a:'6 days',e:'1/10+1/15=1/6. Days=6.',w:'Students add 10+15.'},
+{cat:'Arithmetic',diff:'Medium',q:'Together 12 days. A alone 18 days. B alone?',a:'36 days',e:'B = 1/12-1/18 = 1/36.',w:'Students subtract days: 18-12=6.'},
+{cat:'Arithmetic',diff:'Easy',q:'Speed=60 km/hr, Distance=180 km. Time?',a:'3 hours',e:'Time = Distance/Speed = 3.',w:'Students multiply.'},
+{cat:'Arithmetic',diff:'Easy',q:'Convert 72 km/hr to m/s.',a:'20 m/s',e:'Multiply by 5/18: 72×5/18=20.',w:'Students multiply by 18/5.'},
+{cat:'Arithmetic',diff:'Medium',q:'Train 200m long crosses pole in 10 sec. Speed in km/hr?',a:'72 km/hr',e:'20 m/s × 18/5 = 72 km/hr.',w:'Students forget to convert.'},
+{cat:'Arithmetic',diff:'Hard',q:'Walk at 5 km/hr reach 10 min late. At 6 km/hr reach 10 min early. Distance?',a:'10 km',e:'d/5 - d/6 = 20/60. d=10.',w:'Students set up wrong equation.'},
+{cat:'Arithmetic',diff:'Easy',q:'P=1000, R=5%, T=2 years. Simple Interest?',a:'100',e:'SI = PRT/100 = 100.',w:'Students forget to divide by 100.'},
+{cat:'Arithmetic',diff:'Medium',q:'SI on 5000 at 8% for 3 years. Total amount?',a:'6200',e:'SI=1200. Amount=6200.',w:'Students return only SI.'},
+{cat:'Arithmetic',diff:'Medium',q:'CI on 1000 at 10% for 2 years?',a:'210',e:'A=1210. CI=210.',w:'Students compute 200 ignoring compounding.'},
+{cat:'Arithmetic',diff:'Hard',q:'Difference between CI and SI on 5000 at 4% for 2 years?',a:'8',e:'SI=400. CI=408. Difference=8.',w:'Students forget compounding on second year.'},
+// ── MATHS ──────────────────────────────────────────
+{cat:'Maths',diff:'Easy',q:'What is 5! (5 factorial)?',a:'120',e:'5×4×3×2×1 = 120.',w:'Students stop at 5×4=20.'},
+{cat:'Maths',diff:'Easy',q:'Ways to arrange 3 people in a row?',a:'6',e:'3! = 6.',w:'Students say 3.'},
+{cat:'Maths',diff:'Medium',q:'3-digit numbers from 1,2,3,4 without repetition?',a:'24',e:'4P3 = 4×3×2 = 24.',w:'Students compute 4³=64.'},
+{cat:'Maths',diff:'Medium',q:'Ways to select 2 from 5?',a:'10',e:'5C2 = 10.',w:'Students use 5P2=20.'},
+{cat:'Maths',diff:'Hard',q:'Committee of 3 men and 2 women from 6 men and 5 women. Ways?',a:'200',e:'6C3 × 5C2 = 20×10 = 200.',w:'Students add instead of multiply.'},
+{cat:'Maths',diff:'Easy',q:'Die thrown. Probability of getting 4?',a:'1/6',e:'1 out of 6 outcomes.',w:'Students say 4/6.'},
+{cat:'Maths',diff:'Easy',q:'Probability of heads when coin tossed?',a:'1/2',e:'1 head out of 2 outcomes.',w:'Students invert fraction.'},
+{cat:'Maths',diff:'Medium',q:'Bag has 3 red and 2 blue. Probability of red?',a:'3/5',e:'3 red out of 5 total.',w:'Students say 3/2.'},
+{cat:'Maths',diff:'Medium',q:'Two dice. Probability sum = 7?',a:'1/6',e:'6 ways out of 36 total.',w:'Students forget total = 36.'},
+{cat:'Maths',diff:'Hard',q:'Card from 52. Probability it is king or heart?',a:'4/13',e:'4/52+13/52-1/52 = 16/52 = 4/13.',w:'Students add without subtracting overlap.'},
+{cat:'Maths',diff:'Easy',q:'Area of rectangle length 8, breadth 5?',a:'40',e:'8×5 = 40.',w:'Students compute perimeter.'},
+{cat:'Maths',diff:'Easy',q:'Perimeter of square with side 7?',a:'28 cm',e:'4×7 = 28.',w:'Students compute 7²=49.'},
+{cat:'Maths',diff:'Medium',q:'Area of circle radius 7? (π=22/7)',a:'154',e:'πr² = 22/7×49 = 154.',w:'Students use diameter.'},
+{cat:'Maths',diff:'Medium',q:'Area of triangle base 10 height 6?',a:'30',e:'½×10×6 = 30.',w:'Students forget the half.'},
+{cat:'Maths',diff:'Easy',q:'Volume of cube with side 4?',a:'64',e:'4³ = 64.',w:'Students compute 4×3.'},
+{cat:'Maths',diff:'Medium',q:'Volume of cylinder radius 7 height 10? (π=22/7)',a:'1540',e:'πr²h = 1540.',w:'Students use diameter.'},
+{cat:'Maths',diff:'Medium',q:'Surface area of cube with side 5?',a:'150',e:'6×5² = 150.',w:'Students compute 4a².'},
+// ── REASONING ──────────────────────────────────────
+{cat:'Reasoning',diff:'Easy',q:'Next: 2, 4, 6, 8, __?',a:'10',e:'Even numbers, add 2 each time.',w:'Students double 8×2=16.'},
+{cat:'Reasoning',diff:'Easy',q:'Next: 1, 4, 9, 16, __?',a:'25',e:'Perfect squares: 1²,2²,3²,4²,5²=25.',w:'Students find differences instead.'},
+{cat:'Reasoning',diff:'Medium',q:'Next: 2, 6, 12, 20, 30, __?',a:'42',e:'Differences: 4,6,8,10,12. Next=30+12=42.',w:'Students look for multiplication.'},
+{cat:'Reasoning',diff:'Medium',q:'Next: 1, 1, 2, 3, 5, 8, __?',a:'13',e:'Fibonacci: 5+8=13.',w:'Students look for arithmetic pattern.'},
+{cat:'Reasoning',diff:'Hard',q:'Next: 3, 5, 9, 17, 33, __?',a:'65',e:'Each = previous×2-1. 33×2-1=65.',w:'Students look for adding pattern.'},
+{cat:'Reasoning',diff:'Easy',q:'Book is to Library as Painting is to __?',a:'Gallery',e:'Library houses books. Gallery houses paintings.',w:'Students say Museum.'},
+{cat:'Reasoning',diff:'Easy',q:'Doctor is to Hospital as Teacher is to __?',a:'School',e:'Doctor works in hospital. Teacher works in school.',w:'Students say College.'},
+{cat:'Reasoning',diff:'Medium',q:'ACEG : BDFH :: PRTV : __?',a:'QSUW',e:'Each letter shifted by 1. P→Q, R→S, T→U, V→W.',w:'Students shift by 2.'},
+{cat:'Reasoning',diff:'Medium',q:'Pen : Write :: Knife : __?',a:'Cut',e:'Pen is used to write. Knife is used to cut.',w:'Students say Sharp which is an adjective.'},
+{cat:'Reasoning',diff:'Easy',q:'If ROSE is coded as TQUG, how is MANGO coded?',a:'OCPIQ',e:'Each letter shifted forward by 2.',w:'Students shift backward.'},
+{cat:'Reasoning',diff:'Medium',q:'If CAT = 3120, what is DOG?',a:'4157',e:'D=4, O=15, G=7.',w:'Students use wrong letter numbering.'},
+{cat:'Reasoning',diff:'Easy',q:'A cube has how many faces?',a:'6',e:'A cube has 6 square faces.',w:'Students say 4.'},
+{cat:'Reasoning',diff:'Medium',q:'Opposite face of 1 on standard dice?',a:'6',e:'Opposite faces sum to 7: 1+6, 2+5, 3+4.',w:'Students say 2.'},
+{cat:'Reasoning',diff:'Hard',q:'Cube painted red cut into 27 pieces. How many have exactly 2 painted faces?',a:'12',e:'Edge pieces have 2 painted faces. Cube has 12 edges.',w:'Students say 8 confusing with corner pieces.'},
+{cat:'Reasoning',diff:'Easy',q:'Walk 5km North then 5km East. Direction from start?',a:'North-East',e:'North then East = North-East direction.',w:'Students say East.'},
+{cat:'Reasoning',diff:'Medium',q:'Walk 10m South, turn left, 5m, turn left, 10m. Distance from start?',a:'5 metres',e:'South 10, East 5, North 10 — net 5m East.',w:'Students use Pythagoras unnecessarily.'},
+{cat:'Reasoning',diff:'Hard',q:'Walk 4km North, 3km East, 4km South. Displacement?',a:'3 km East',e:'North and South cancel. Net = 3km East.',w:'Students compute 5 using Pythagoras.'},
+{cat:'Reasoning',diff:'Easy',q:'Angle between clock hands at 3:00?',a:'90 degrees',e:'Minute at 12, hour at 3 = 90 degrees.',w:'Students say 180.'},
+{cat:'Reasoning',diff:'Medium',q:'100 days after Monday?',a:'Wednesday',e:'100=14×7+2. Two days after Monday.',w:'Students forget to find remainder.'},
+{cat:'Reasoning',diff:'Easy',q:'All cats are animals. Tom is a cat. Is Tom an animal?',a:'yes',e:'All cats are animals and Tom is cat, so yes.',w:'Students doubt the conclusion.'},
+{cat:'Reasoning',diff:'Medium',q:'All pens are books. Some books are copies. Are some pens copies?',a:'no',e:'Cannot conclude pens overlap with copies.',w:'Students assume overlap creates link.'},
+{cat:'Reasoning',diff:'Hard',q:'No man is parrot. Some parrots are teachers. Can teachers be men?',a:'no',e:'No man is parrot. Teacher-parrots cannot be men.',w:'Students say yes through other paths.'},
+{cat:'Reasoning',diff:'Easy',q:'If all A are B and all B are C, are all A also C?',a:'yes',e:'Transitive: A→B→C.',w:'Students need separate verification.'},
+// ── BLOOD RELATIONS ────────────────────────────────
+{cat:'Blood Relations',diff:'Easy',q:"A is B's father. B is C's son. What is A to C?",a:'grandfather',e:"A is father of B. C is father of B. So A is C's grandfather.",w:'Students lose direction of relation.'},
+{cat:'Blood Relations',diff:'Easy',q:"Pointing to girl, Ram says she is daughter of my mother's only son. How is she related?",a:'daughter',e:"Mother's only son = Ram. So she is Ram's daughter.",w:'Students over-complicate.'},
+{cat:'Blood Relations',diff:'Medium',q:"A is B's sister. C is B's mother. D is C's father. A related to D?",a:'granddaughter',e:"A is child of C. C is child of D. A is D's grandchild.",w:'Students lose track.'},
+{cat:'Blood Relations',diff:'Medium',q:"X is brother of Y. Y is sister of Z. Z is son of W. X related to W?",a:'son',e:'Z and Y are W\'s children. X is Y\'s brother so X is W\'s son.',w:'Students say grandson.'},
+{cat:'Blood Relations',diff:'Hard',q:"Introducing a man, woman says: his mother is only daughter of my mother. Woman is?",a:'mother',e:"My mother's only daughter = me. His mother = me.",w:'Students say sister or aunt.'},
+{cat:'Blood Relations',diff:'Easy',q:"A is mother of B. B is sister of C. A is related to C as?",a:'mother',e:"A is B's mother and B is C's sister so A is C's mother.",w:'Students say grandmother.'},
+{cat:'Blood Relations',diff:'Medium',q:"P's father is Q's son. M is P's brother. How is Q related to M?",a:'grandfather',e:"Q's son is P's father. P's father is M's father. So Q is M's grandfather.",w:'Students lose track of generation.'},
+{cat:'Blood Relations',diff:'Hard',q:"Pointing to photo, man says she is daughter of son of my father's wife. Relation?",a:'sister',e:"Father's wife = mother. Mother's son = brother. Brother's daughter = niece. Wait: son of father's wife = himself or brother. Daughter of son = daughter or niece.",a:'niece or daughter',e:"Father's wife = mother. Son of mother = himself or sibling. Daughter of that = own daughter or niece.",w:'Students lose track of multiple levels.'},
+// ── GRAMMAR ────────────────────────────────────────
+{cat:'Grammar',diff:'Easy',q:'Fill in: She ___ to school every day. (go/goes)',a:'goes',e:'Third person singular takes goes.',w:'Students use go for all subjects.'},
+{cat:'Grammar',diff:'Easy',q:'Which is correct: "I am going" or "I going"?',a:'I am going',e:'Present continuous needs auxiliary am/is/are.',w:'Students drop auxiliary verb.'},
+{cat:'Grammar',diff:'Medium',q:'Correct error: "He do not like coffee."',a:'He does not like coffee.',e:'Third person singular uses does not do.',w:'Students miss subject-verb agreement.'},
+{cat:'Grammar',diff:'Medium',q:'"Neither Ram nor his friends ___ coming." (is/are)',a:'are',e:'Plural noun with neither/nor takes plural verb.',w:'Students use is because neither sounds singular.'},
+{cat:'Grammar',diff:'Hard',q:'"By the time she arrived, he ___ left." (had/has)',a:'had',e:'Past perfect for action before another past action.',w:'Students use has — present perfect.'},
+{cat:'Grammar',diff:'Easy',q:'What does "give up" mean?',a:'quit or stop',e:'Give up means to stop trying.',w:'Students confuse with give away.'},
+{cat:'Grammar',diff:'Medium',q:'What does "look into" mean?',a:'investigate',e:'Look into means to examine carefully.',w:'Students confuse with look at.'},
+{cat:'Grammar',diff:'Hard',q:'"Meeting was ___ due to rain." (called off/called up)',a:'called off',e:'Called off = cancelled. Called up = contacted.',w:'Students choose called up.'},
+{cat:'Grammar',diff:'Easy',q:'Correct: "She don\'t know the answer."',a:"She doesn't know the answer.",e:'Third person singular: does not do.',w:'Students write She do not.'},
+{cat:'Grammar',diff:'Medium',q:'Correct: "The news are shocking."',a:'The news is shocking.',e:'News is uncountable, always singular.',w:'Students treat news as plural.'},
+{cat:'Grammar',diff:'Hard',q:'Correct: "If I was you, I would apologise."',a:'If I were you, I would apologise.',e:'Subjunctive uses were for hypothetical situations.',w:'Students use was matching singular subject.'},
+{cat:'Grammar',diff:'Easy',q:'Synonym of Happy?',a:'joyful',e:'Joyful, glad, pleased are synonyms.',w:'Students say sad which is antonym.'},
+{cat:'Grammar',diff:'Medium',q:'Antonym of Verbose?',a:'concise',e:'Verbose = too wordy. Concise = brief and clear.',w:'Students say quiet.'},
+{cat:'Grammar',diff:'Easy',q:'Which word sounds like "hear" but means a place?',a:'here',e:'Hear (listen) and here (place) are homophones.',w:'Students say ear.'},
+{cat:'Grammar',diff:'Medium',q:'Two meanings of "bank"?',a:'river bank and financial bank',e:'Bank = side of river, or financial institution.',w:'Students give same meaning twice.'},
+{cat:'Grammar',diff:'Easy',q:'Main purpose of a topic sentence?',a:'introduces main idea of paragraph',e:'Topic sentence tells what the paragraph is about.',w:'Students think it is conclusion.'},
+{cat:'Grammar',diff:'Medium',q:'What does "paraphrase" mean?',a:'restate in own words',e:'Rewriting someone\'s idea in your own words.',w:'Students confuse with summarise.'},
+{cat:'Grammar',diff:'Easy',q:'Ideal eye contact during presentation?',a:'maintain with audience',e:'Good eye contact builds connection and confidence.',w:'Students look at slides or floor.'},
+{cat:'Grammar',diff:'Easy',q:'What should you do at start of a job interview?',a:'greet and introduce yourself confidently',e:'First impression — greet firmly and state your name.',w:'Students dive into qualifications without greeting.'},
+];
+
+// CODING BANK — by language
+const CODE_BANK = {
+Python: [
+// CONDITIONS
+{diff:'Easy',q:'[Python] What is the output of: x=10; print("yes") if x>5 else print("no")?',a:'yes',e:'x=10 is greater than 5 so the if condition is true.',w:'Students forget Python uses if-else as expression with this syntax.'},
+{diff:'Easy',q:'[Python] Which keyword is used for else-if in Python?',a:'elif',e:'Python uses elif instead of else if.',w:'Students write else if which causes syntax error.'},
+{diff:'Easy',q:'[Python] What does "pass" do inside an if block?',a:'does nothing, acts as placeholder',e:'pass is used when a statement is required but no action needed.',w:'Students think pass exits the block.'},
+{diff:'Medium',q:'[Python] Output of: x=5; print("A") if x>10 else print("B") if x>3 else print("C")?',a:'B',e:'x=5 is not >10 so goes to elif: x>3 is true so prints B.',w:'Students think it prints C because x is not >10.'},
+{diff:'Medium',q:'[Python] What is short-circuit evaluation in Python?',a:'stops evaluating when result is determined',e:'In "A and B", if A is False, B is not checked. In "A or B", if A is True, B is not checked.',w:'Students think Python always evaluates all conditions.'},
+{diff:'Hard',q:'[Python] Output of: print(1 if 0 else 2 if 0 else 3)?',a:'3',e:'0 is falsy so first condition fails, second 0 also fails, returns 3.',w:'Students return 2 thinking second condition succeeds.'},
+// LOOPS
+{diff:'Easy',q:'[Python] What is the output of: for i in range(3): print(i)?',a:'0 1 2',e:'range(3) gives 0,1,2. Prints each on new line.',w:'Students say 1 2 3 starting from 1.'},
+{diff:'Easy',q:'[Python] What does "break" do in a loop?',a:'exits the loop immediately',e:'break terminates the current loop entirely.',w:'Students confuse break with continue which skips one iteration.'},
+{diff:'Easy',q:'[Python] What does "continue" do in a loop?',a:'skips current iteration and goes to next',e:'continue skips rest of current iteration.',w:'Students confuse continue with break.'},
+{diff:'Medium',q:'[Python] Output of: i=0; while i<3: i+=1; print(i)?',a:'1 2 3',e:'i increments before printing. Prints 1, 2, 3.',w:'Students say 0 1 2 thinking print comes before increment.'},
+{diff:'Medium',q:'[Python] What is a list comprehension with condition? Example?',a:'[x for x in range(10) if x%2==0]',e:'Creates list of even numbers: [0,2,4,6,8].',w:'Students put the if before for like in other languages.'},
+{diff:'Hard',q:'[Python] Output of: [print(i) for i in range(5) if i%2!=0]?',a:'1 3',e:'Prints odd numbers 1 and 3.',w:'Students include 5 in output — range(5) excludes 5.'},
+{diff:'Hard',q:'[Python] What is the "else" clause in a for loop?',a:'runs when loop completes without break',e:'for-else: else block runs only if loop was not terminated by break.',w:'Students think else always runs after loop.'},
+// ARRAYS / LISTS
+{diff:'Easy',q:'[Python] How to access last element of list a=[1,2,3]?',a:'a[-1]',e:'Negative indexing: -1 is last element.',w:'Students use a[len(a)] which causes index error.'},
+{diff:'Easy',q:'[Python] How to add element 5 to end of list a?',a:'a.append(5)',e:'append() adds to end of list.',w:'Students say a.add(5) which is for sets.'},
+{diff:'Easy',q:'[Python] How to find length of list?',a:'len(list)',e:'len() returns count of elements.',w:'Students say list.length like in Java.'},
+{diff:'Medium',q:'[Python] How to sort a list in descending order?',a:'list.sort(reverse=True)',e:'reverse=True sorts descending.',w:'Students use list.sort(True) without keyword argument.'},
+{diff:'Medium',q:'[Python] What does list.pop() do?',a:'removes and returns last element',e:'pop() without index removes last. pop(i) removes at index i.',w:'Students think pop() removes first element.'},
+{diff:'Medium',q:'[Python] How to remove duplicate values from a list?',a:'list(set(my_list))',e:'Convert to set (removes duplicates) then back to list.',w:'Students try to use remove() in loop which misses adjacent duplicates.'},
+{diff:'Hard',q:'[Python] What is the difference between remove() and pop()?',a:'remove() removes by value, pop() by index',e:'remove(x) removes first occurrence of x. pop(i) removes at index i.',w:'Students think both work the same way.'},
+{diff:'Hard',q:'[Python] Output of: a=[1,2,3]; b=a; b.append(4); print(a)?',a:'[1, 2, 3, 4]',e:'b=a makes b point to same list. Modifying b also modifies a.',w:'Students think b is a copy and a stays [1,2,3].'},
+// STRINGS
+{diff:'Easy',q:'[Python] How to convert string to uppercase?',a:'str.upper()',e:'"hello".upper() returns "HELLO".',w:'Students say str.toUpperCase() which is JavaScript syntax.'},
+{diff:'Easy',q:'[Python] How to check if string contains a word?',a:'using "in" keyword',e:'"hello" in "hello world" returns True.',w:'Students use str.contains() which does not exist in Python.'},
+{diff:'Easy',q:'[Python] How to join list of strings with comma?',a:'",".join(list)',e:'",".join(["a","b","c"]) returns "a,b,c".',w:'Students use + in loop which is inefficient.'},
+{diff:'Medium',q:'[Python] How to replace "cat" with "dog" in a string?',a:'str.replace("cat","dog")',e:'Returns new string with replacements.',w:'Students think replace modifies original string — strings are immutable.'},
+{diff:'Medium',q:'[Python] What does strip() do?',a:'removes leading and trailing whitespace',e:'"  hello  ".strip() returns "hello".',w:'Students think strip removes all spaces including middle ones.'},
+{diff:'Hard',q:'[Python] How to reverse a string?',a:'string[::-1]',e:'Slicing with step -1 reverses any sequence.',w:'Students use reversed() which returns iterator not string.'},
+{diff:'Hard',q:'[Python] Output of: s="hello"; print(s[1:4])?',a:'ell',e:'Slice from index 1 up to (not including) index 4.',w:'Students include index 4 and say "ello".'},
+// DATA STRUCTURES
+{diff:'Easy',q:'[Python] What is a tuple in Python?',a:'immutable ordered sequence',e:'Tuple is like list but cannot be changed after creation.',w:'Students think tuple is same as list.'},
+{diff:'Easy',q:'[Python] What is a set in Python?',a:'unordered collection of unique elements',e:'Sets do not allow duplicates and have no index.',w:'Students think sets are ordered like lists.'},
+{diff:'Medium',q:'[Python] Difference between list and set?',a:'list is ordered and allows duplicates, set is unordered and unique',e:'List maintains order. Set automatically removes duplicates.',w:'Students think they are interchangeable.'},
+{diff:'Medium',q:'[Python] How to create a dictionary with default values?',a:'using dict.fromkeys() or defaultdict',e:'dict.fromkeys(keys, 0) creates dict with all values as 0.',w:'Students manually loop to create default values.'},
+{diff:'Hard',q:'[Python] What is a stack and how to implement in Python?',a:'LIFO structure using list with append and pop',e:'append() to push, pop() to remove from top.',w:'Students implement using queue methods instead.'},
+{diff:'Hard',q:'[Python] What is a queue and how to implement in Python?',a:'FIFO using collections.deque with append and popleft',e:'deque is efficient for queue operations.',w:'Students use list.pop(0) which is O(n) inefficient.'},
+// LINKED LIST
+{diff:'Medium',q:'[Python] How do you define a node for a linked list?',a:'class Node: def __init__(self, data): self.data=data; self.next=None',e:'Each node stores data and reference to next node.',w:'Students forget the next pointer.'},
+{diff:'Hard',q:'[Python] How to traverse a linked list?',a:'while current: print(current.data); current=current.next',e:'Follow next pointers until None is reached.',w:'Students use index-based access like arrays.'},
+{diff:'Hard',q:'[Python] What is the time complexity of inserting at head of linked list?',a:'O(1)',e:'Just update the head pointer — no traversal needed.',w:'Students say O(n) thinking you need to traverse.'},
+// FUNCTIONS / OOP
+{diff:'Easy',q:'[Python] What keyword returns value from function?',a:'return',e:'return value exits function and sends value back.',w:'Students say print thinking it returns value.'},
+{diff:'Medium',q:'[Python] What is __init__ in a Python class?',a:'constructor method called when object is created',e:'Initialises object attributes.',w:'Students think __init__ is optional always.'},
+{diff:'Hard',q:'[Python] What is the difference between @staticmethod and @classmethod?',a:'staticmethod has no self or cls, classmethod receives cls',e:'staticmethod does not access class or instance. classmethod receives class as first argument.',w:'Students think both are the same as regular methods.'},
+],
+
+Java: [
+// CONDITIONS
+{diff:'Easy',q:'[Java] What is the syntax of ternary operator in Java?',a:'condition ? value_if_true : value_if_false',e:'int x = (a>b) ? a : b; assigns max to x.',w:'Students write it as if-else which is different syntax.'},
+{diff:'Easy',q:'[Java] Can a switch statement use String in Java?',a:'yes, from Java 7',e:'switch(str) works with String since Java 7.',w:'Students think switch only works with int or char.'},
+{diff:'Medium',q:'[Java] What is the output: int x=5; System.out.println(x>3 ? "big" : "small");?',a:'big',e:'5>3 is true so prints "big".',w:'Students say small thinking 5 is not big enough.'},
+{diff:'Hard',q:'[Java] What happens if you miss "break" in a switch case?',a:'falls through to next case',e:'Without break, execution continues into next case.',w:'Students think it stops at end of matched case.'},
+// LOOPS
+{diff:'Easy',q:'[Java] What is enhanced for loop syntax in Java?',a:'for(type var : array)',e:'for(int x : arr) iterates over each element.',w:'Students use traditional for loop with index.'},
+{diff:'Easy',q:'[Java] Difference between while and do-while?',a:'do-while executes at least once',e:'do-while checks condition after executing body.',w:'Students think both behave identically.'},
+{diff:'Medium',q:'[Java] What is the output: for(int i=0;i<3;i++) System.out.print(i+" ");?',a:'0 1 2',e:'i starts at 0 and increments to 2.',w:'Students say 1 2 3.'},
+{diff:'Medium',q:'[Java] How do you use break with label in Java?',a:'label: outer loop; break label;',e:'Breaks out of the labeled (outer) loop.',w:'Students think break only exits innermost loop.'},
+{diff:'Hard',q:'[Java] What is an infinite loop and how to write one?',a:'while(true) {} or for(;;) {}',e:'Loop with always-true condition runs forever.',w:'Students think for(;;) is a syntax error.'},
+// ARRAYS
+{diff:'Easy',q:'[Java] How to declare array of 5 ints in Java?',a:'int[] arr = new int[5]',e:'Creates array of 5 integers, all initialised to 0.',w:'Students write int arr[5] like in C.'},
+{diff:'Easy',q:'[Java] What is the default value of elements in int array?',a:'0',e:'Java initialises int array elements to 0.',w:'Students say null which is for object arrays.'},
+{diff:'Easy',q:'[Java] How to find length of array in Java?',a:'arr.length',e:'length is a property not a method in Java arrays.',w:'Students use arr.length() with brackets — that is for String.'},
+{diff:'Medium',q:'[Java] How to sort an array in Java?',a:'Arrays.sort(arr)',e:'Arrays.sort() sorts in ascending order in-place.',w:'Students write arr.sort() which does not exist for arrays.'},
+{diff:'Medium',q:'[Java] Difference between array and ArrayList?',a:'array is fixed size, ArrayList is dynamic',e:'Array size fixed at creation. ArrayList grows automatically.',w:'Students think array can grow like ArrayList.'},
+{diff:'Hard',q:'[Java] How to copy an array in Java?',a:'Arrays.copyOf(arr, length) or System.arraycopy()',e:'Arrays.copyOf creates a new array copy.',w:'Students do arr2=arr1 which copies reference not values.'},
+// STRINGS
+{diff:'Easy',q:'[Java] How to find length of String in Java?',a:'str.length()',e:'length() is a method for String in Java.',w:'Students use str.length without brackets — that is for arrays.'},
+{diff:'Easy',q:'[Java] How to convert String to int in Java?',a:'Integer.parseInt(str)',e:'Parses string to integer.',w:'Students use (int)str which causes compile error.'},
+{diff:'Medium',q:'[Java] How to check if two strings are equal in Java?',a:'str1.equals(str2)',e:'equals() compares content. == compares reference.',w:'Students use == and get wrong results for different objects.'},
+{diff:'Medium',q:'[Java] What does str.charAt(0) return?',a:'first character of string',e:'charAt(index) returns char at that position.',w:'Students use str[0] like in Python — invalid in Java.'},
+{diff:'Hard',q:'[Java] What is StringBuilder and why use it?',a:'mutable string for efficient concatenation',e:'String concatenation with + creates new objects. StringBuilder modifies in place.',w:'Students use + in loops causing performance issues.'},
+{diff:'Hard',q:'[Java] How to split string by comma in Java?',a:'str.split(",")',e:'Returns String array of parts.',w:'Students use str.split(",")[0] expecting list not array.'},
+// DATA STRUCTURES
+{diff:'Easy',q:'[Java] What is ArrayList in Java?',a:'dynamic array from java.util',e:'ArrayList grows and shrinks automatically.',w:'Students confuse with array which is fixed size.'},
+{diff:'Easy',q:'[Java] How to add element to ArrayList?',a:'list.add(element)',e:'add() appends to end.',w:'Students use list.append() like Python.'},
+{diff:'Medium',q:'[Java] What is HashMap in Java?',a:'key-value pair collection',e:'HashMap stores data as key-value pairs.',w:'Students confuse HashMap with HashSet.'},
+{diff:'Medium',q:'[Java] Difference between HashMap and TreeMap?',a:'HashMap unordered, TreeMap sorted by key',e:'TreeMap maintains keys in sorted order.',w:'Students think both are unsorted.'},
+{diff:'Hard',q:'[Java] What is the time complexity of get() in HashMap?',a:'O(1) average',e:'HashMap uses hash function for direct access.',w:'Students say O(n) thinking it searches linearly.'},
+// LINKED LIST
+{diff:'Medium',q:'[Java] What class is used for LinkedList in Java?',a:'java.util.LinkedList',e:'Java provides built-in LinkedList class.',w:'Students think they must implement from scratch.'},
+{diff:'Medium',q:'[Java] What is the difference between LinkedList and ArrayList in Java?',a:'LinkedList uses nodes, ArrayList uses array',e:'LinkedList faster for insert/delete. ArrayList faster for random access.',w:'Students say they are identical.'},
+{diff:'Hard',q:'[Java] How to add at head of LinkedList?',a:'list.addFirst(element)',e:'addFirst() adds to beginning of LinkedList.',w:'Students use add(0, element) which works but is slower.'},
+// QUEUE AND STACK
+{diff:'Easy',q:'[Java] What interface does Queue implement?',a:'java.util.Queue',e:'Queue is an interface extending Collection.',w:'Students say Queue is a class.'},
+{diff:'Medium',q:'[Java] How to implement Stack in Java?',a:'using Stack class or Deque',e:'Stack class or ArrayDeque as stack.',w:'Students use ArrayList and manually track top.'},
+{diff:'Medium',q:'[Java] Difference between peek() and poll() in Queue?',a:'peek() reads front without removing, poll() removes it',e:'peek() just looks. poll() removes and returns.',w:'Students think both do the same thing.'},
+{diff:'Hard',q:'[Java] What is the time complexity of push and pop in Stack?',a:'O(1)',e:'Stack top operations are constant time.',w:'Students say O(n) thinking stack needs full traversal.'},
+// OOP
+{diff:'Easy',q:'[Java] What is encapsulation in Java?',a:'wrapping data and methods in a class with access control',e:'Private fields with public getters/setters.',w:'Students confuse encapsulation with inheritance.'},
+{diff:'Medium',q:'[Java] What is an abstract class?',a:'class that cannot be instantiated and may have abstract methods',e:'Used as base class with some implementation.',w:'Students think abstract class is same as interface.'},
+{diff:'Hard',q:'[Java] What is the difference between checked and unchecked exceptions?',a:'checked must be handled, unchecked need not',e:'IOException is checked. NullPointerException is unchecked.',w:'Students think all exceptions must be caught.'},
+],
+
+'C++': [
+// CONDITIONS
+{diff:'Easy',q:'[C++] What is the ternary operator syntax in C++?',a:'condition ? value_if_true : value_if_false',e:'int x = (a>b) ? a : b;',w:'Students write full if-else instead of using ternary.'},
+{diff:'Medium',q:'[C++] Can switch use string in C++?',a:'no, only integral types',e:'C++ switch only works with int, char, enum — not string.',w:'Students assume C++ switch works like Java 7+.'},
+{diff:'Hard',q:'[C++] What is fall-through in switch?',a:'execution continues to next case without break',e:'Without break, all subsequent cases execute.',w:'Students think case ends automatically.'},
+// LOOPS
+{diff:'Easy',q:'[C++] What is range-based for loop syntax in C++?',a:'for(auto x : container)',e:'for(auto x : arr) iterates each element.',w:'Students write traditional index-based loop.'},
+{diff:'Medium',q:'[C++] Output of: for(int i=0;i<3;i++) cout<<i<<" ";?',a:'0 1 2',e:'i starts 0, prints 0, 1, 2.',w:'Students say 1 2 3.'},
+{diff:'Hard',q:'[C++] What is the difference between prefix and postfix increment?',a:'prefix increments then returns, postfix returns then increments',e:'++i increments first. i++ returns original value then increments.',w:'Students think both are always identical.'},
+// ARRAYS
+{diff:'Easy',q:'[C++] How to declare array of 5 ints in C++?',a:'int arr[5]',e:'Declares static array of 5 integers.',w:'Students write int[] arr = new int[5] which is Java syntax.'},
+{diff:'Easy',q:'[C++] How to access 3rd element of array arr?',a:'arr[2]',e:'Index starts at 0, so 3rd element is arr[2].',w:'Students say arr[3] confusing index with position.'},
+{diff:'Medium',q:'[C++] What is the difference between array and vector?',a:'array is fixed size, vector is dynamic',e:'Vector can grow/shrink. Array size is fixed.',w:'Students think array and vector are identical.'},
+{diff:'Medium',q:'[C++] How to find size of array in C++?',a:'sizeof(arr)/sizeof(arr[0])',e:'Divides total bytes by bytes per element.',w:'Students use arr.size() which only works for vector.'},
+{diff:'Hard',q:'[C++] What is a 2D array in C++?',a:'array of arrays',e:'int arr[3][4] is 3 rows and 4 columns.',w:'Students confuse row and column ordering.'},
+// STRINGS
+{diff:'Easy',q:'[C++] Which header is needed for string in C++?',a:'<string>',e:'#include <string> for std::string.',w:'Students think string is available without include.'},
+{diff:'Easy',q:'[C++] How to find length of string in C++?',a:'str.length() or str.size()',e:'Both return number of characters.',w:'Students use strlen() which is for C-style char arrays.'},
+{diff:'Medium',q:'[C++] How to concatenate strings in C++?',a:'using + operator or append()',e:'str1 + str2 creates new string.',w:'Students use strcat() which is for C-style strings.'},
+{diff:'Medium',q:'[C++] How to convert string to int in C++?',a:'stoi(str)',e:'stoi() converts string to integer.',w:'Students use atoi() which only works on C-strings.'},
+{diff:'Hard',q:'[C++] What is the difference between string and char array?',a:'string is object with methods, char array is raw memory',e:'string is safer and has built-in functions.',w:'Students use them interchangeably.'},
+// DATA STRUCTURES — VECTOR
+{diff:'Easy',q:'[C++] How to create empty vector of ints?',a:'vector<int> v',e:'Declares empty dynamic array of integers.',w:'Students use int v[] which is fixed array.'},
+{diff:'Easy',q:'[C++] How to add element to vector?',a:'v.push_back(element)',e:'push_back() adds to end of vector.',w:'Students use v.add() which does not exist.'},
+{diff:'Medium',q:'[C++] How to remove last element of vector?',a:'v.pop_back()',e:'pop_back() removes and discards last element.',w:'Students use v.remove() which does not exist.'},
+{diff:'Medium',q:'[C++] How to sort a vector in C++?',a:'sort(v.begin(), v.end())',e:'sort() from <algorithm> sorts in-place.',w:'Students use v.sort() which does not exist.'},
+// LINKED LIST
+{diff:'Medium',q:'[C++] How to define a node for linked list in C++?',a:'struct Node { int data; Node* next; };',e:'struct with data and pointer to next node.',w:'Students forget the pointer — use int next instead of Node* next.'},
+{diff:'Hard',q:'[C++] How to insert at beginning of linked list?',a:'newNode->next = head; head = newNode;',e:'New node points to old head, then becomes new head.',w:'Students reassign head before setting next pointer.'},
+{diff:'Hard',q:'[C++] What is a dangling pointer?',a:'pointer to memory that has been freed',e:'After delete, pointer still holds old address — dangerous.',w:'Students think delete automatically sets pointer to null.'},
+// STACK AND QUEUE
+{diff:'Easy',q:'[C++] Which header is needed for stack in C++?',a:'<stack>',e:'#include <stack> provides std::stack.',w:'Students think stack is built-in without include.'},
+{diff:'Medium',q:'[C++] How to push element to stack in C++?',a:'s.push(element)',e:'push() adds to top of stack.',w:'Students use s.append() like Python.'},
+{diff:'Medium',q:'[C++] How to access top of stack in C++?',a:'s.top()',e:'top() returns top element without removing.',w:'Students use s.peek() which is Java syntax.'},
+{diff:'Medium',q:'[C++] How to implement queue in C++?',a:'using queue<int> from <queue>',e:'queue provides push(), pop(), front().',w:'Students implement manually without using STL.'},
+{diff:'Hard',q:'[C++] Difference between stack and queue?',a:'stack is LIFO, queue is FIFO',e:'Stack: last in first out. Queue: first in first out.',w:'Students confuse which removes from which end.'},
+// POINTERS AND MEMORY
+{diff:'Medium',q:'[C++] What is the & operator in C++?',a:'address-of operator',e:'&x gives the memory address of variable x.',w:'Students confuse with bitwise AND.'},
+{diff:'Medium',q:'[C++] What is the * operator used for with pointers?',a:'dereference — access value at address',e:'*ptr gives the value stored at the address ptr holds.',w:'Students confuse with multiplication operator.'},
+{diff:'Hard',q:'[C++] What is memory leak in C++?',a:'memory allocated but never freed',e:'new without matching delete causes memory leak.',w:'Students think operating system always cleans up.'},
+{diff:'Hard',q:'[C++] What is RAII in C++?',a:'Resource Acquisition Is Initialization — resources tied to object lifetime',e:'Memory/resources freed automatically when object goes out of scope.',w:'Students think RAII is only about memory.'},
+// OOP
+{diff:'Easy',q:'[C++] What is a constructor?',a:'special method called when object is created',e:'Same name as class, no return type.',w:'Students add return type to constructor.'},
+{diff:'Medium',q:'[C++] What is a destructor in C++?',a:'special method called when object is destroyed',e:'~ClassName() — cleans up resources.',w:'Students think destructor is same as delete operator.'},
+{diff:'Hard',q:'[C++] What is pure virtual function?',a:'virtual function with no body, must be overridden',e:'virtual void f() = 0; makes class abstract.',w:'Students confuse pure virtual with regular virtual.'},
+],
+};
+
+
+/* ═══════════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════════ */
+const CAT_CFG = {
+  'Arithmetic':     {accent:'#8a5020', pillBg:'rgba(210,175,130,0.3)'},
+  'Maths':          {accent:'#1a5a9a', pillBg:'rgba(175,205,245,0.3)'},
+  'Reasoning':      {accent:'#2a7a3a', pillBg:'rgba(185,230,185,0.3)'},
+  'Blood Relations':{accent:'#8a2a2a', pillBg:'rgba(245,185,185,0.3)'},
+  'Grammar':        {accent:'#6a3a8a', pillBg:'rgba(210,185,245,0.3)'},
+};
+const DIFF_C = {Easy:'#4a8a4a', Medium:'#b06030', Hard:'#a03030'};
+const DIFF_PTS = {Easy:10, Medium:20, Hard:30};
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let diff = 'Easy';
+let codeDiff = 'Easy';
+let codeLang = 'Python';
+let streak = 0, score = 0;
+let seenMain = new Set();
+// Track seen per language per difficulty: seenCode['Python']['Easy'] = Set
+let seenCode = {
+  Python: {Easy: new Set(), Medium: new Set(), Hard: new Set()},
+  Java:   {Easy: new Set(), Medium: new Set(), Hard: new Set()},
+  'C++':  {Easy: new Set(), Medium: new Set(), Hard: new Set()},
+};
+let slides = [], curIdx = 0;
+let codeSlides = [], codeCurIdx = 0;
+let bookmarks = [];
+try { bookmarks = JSON.parse(localStorage.getItem('rl_v6') || '[]'); } catch(e) {}
+
+const track = document.getElementById('reel-track');
+const codeTrack = document.getElementById('code-reel-track');
+const SLIDE_H = 720;
+
+/* ═══════════════════════════════════════════════════
+   MAIN FEED
+═══════════════════════════════════════════════════ */
+function getNextMain() {
+  let pool = MAIN_BANK.filter(q => q.diff === diff && !seenMain.has(q.q));
+  if (pool.length === 0) {
+    MAIN_BANK.filter(q => q.diff === diff).forEach(q => seenMain.delete(q.q));
+    pool = MAIN_BANK.filter(q => q.diff === diff);
+  }
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  seenMain.add(q.q);
+  return q;
+}
+
+function setTrackY(anim) {
+  track.style.transition = anim === false ? 'none' : 'transform 0.44s cubic-bezier(0.32,0,0.12,1)';
+  track.style.transform = `translateY(${-curIdx * SLIDE_H}px)`;
+}
+function updateNav() {
+  document.getElementById('arr-up').style.opacity = curIdx > 0 ? '1' : '0';
+}
+function updateProgress() {
+  const total = MAIN_BANK.filter(q => q.diff === diff).length;
+  const seen = [...seenMain].filter(q => MAIN_BANK.find(x => x.q === q && x.diff === diff)).length;
+  document.getElementById('prog').style.width = (seen / total * 100) + '%';
+}
+
+function addSlide() {
+  const qData = getNextMain();
+  const cfg = CAT_CFG[qData.cat] || CAT_CFG['Arithmetic'];
+  const el = document.createElement('div');
+  el.className = 'reel-slide';
+  el.innerHTML = `<div class="slide-body"><div class="q-card"></div></div>`;
+  track.appendChild(el);
+  track.style.height = (slides.length + 1) * SLIDE_H + 'px';
+  const sd = {...qData, element:el, tries:0, revealed:false};
+  slides.push(sd);
+  updateNav();
+  renderMainSlide(sd);
+  updateProgress();
+}
+
+function renderMainSlide(sd) {
+  const idx = slides.indexOf(sd);
+  const cfg = CAT_CFG[sd.cat] || CAT_CFG['Arithmetic'];
+  const card = sd.element.querySelector('.q-card');
+  card.innerHTML = `
+    <div class="cat-row">
+      <div class="cat-pill" style="color:${cfg.accent};background:${cfg.pillBg};border-color:${cfg.accent}44;">${sd.cat}</div>
+      <span class="diff-dot" style="background:${DIFF_C[sd.diff]};box-shadow:0 0 5px ${DIFF_C[sd.diff]}80;"></span>
+      <span class="diff-label" style="color:${DIFF_C[sd.diff]};">${sd.diff}</span>
+    </div>
+    <div class="q-text">${sd.q}</div>
+    <div>
+      <div class="ans-input-row">
+        <input class="ans-input" id="inp-${idx}" placeholder="Type your answer..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+        <button class="check-btn" id="sub-${idx}" onclick="checkMain(${idx})">Check</button>
+      </div>
+      <div class="feedback" id="fb-${idx}"></div>
+      <div id="offer-${idx}"></div>
+      <div id="reveal-${idx}"></div>
+    </div>`;
+  card.querySelector('.ans-input').addEventListener('keydown', e => { if(e.key==='Enter') checkMain(idx); });
+}
+
+function checkMain(idx) {
+  const sd = slides[idx];
+  if (sd.revealed) return;
+  const inp = document.getElementById(`inp-${idx}`);
+  const fb = document.getElementById(`fb-${idx}`);
+  const off = document.getElementById(`offer-${idx}`);
+  if (!inp||!fb) return;
+  const user = inp.value.trim();
+  if (!user) return;
+  if (isCorrect(user, sd.a)) {
+    fb.className='feedback fb-correct'; fb.textContent='Correct — well done!';
+    streak++; score += DIFF_PTS[sd.diff]||10;
+    document.getElementById('sv').textContent=streak;
+    document.getElementById('sc').textContent=score;
+    inp.disabled=true; document.getElementById(`sub-${idx}`).disabled=true;
+    inp.style.borderColor='rgba(60,140,60,0.55)';
+    document.getElementById(`reveal-${idx}`).innerHTML=`<div class="correct-banner"><div class="reveal-label"><div class="chk-ic"><svg viewBox="0 0 10 10"><polyline points="2,5 4.5,7.5 8,3"/></svg></div>Correct!</div><div class="reveal-exp">${sd.e}</div></div>`;
+    confetti();
+    setTimeout(()=>nextCard(), 1600);
+  } else {
+    sd.tries++;
+    inp.value='';
+    if (sd.tries===1) {
+      fb.className='feedback fb-wrong'; fb.textContent='Not quite — try once more!';
+      inp.style.borderColor='rgba(180,60,40,0.55)';
+      setTimeout(()=>inp.style.borderColor='rgba(160,110,60,0.32)',1000);
+    } else {
+      streak=0; document.getElementById('sv').textContent=streak;
+      fb.className='feedback fb-wrong'; fb.textContent='Incorrect again.';
+      inp.disabled=true; document.getElementById(`sub-${idx}`).disabled=true;
+      off.innerHTML=`<div class="offer-row"><button class="offer-btn try-btn" onclick="retryMain(${idx})">&#8635; Try Again</button><button class="offer-btn show-btn" onclick="showMainAns(${idx})">Show Answer</button></div>`;
+    }
+  }
+}
+function retryMain(idx) {
+  const sd=slides[idx]; sd.tries=0; sd.revealed=false;
+  const fb=document.getElementById(`fb-${idx}`); const off=document.getElementById(`offer-${idx}`); const inp=document.getElementById(`inp-${idx}`);
+  if(fb)fb.textContent=''; if(off)off.innerHTML='';
+  if(inp){inp.disabled=false;inp.value='';inp.focus();}
+}
+function showMainAns(idx) {
+  const sd=slides[idx]; sd.revealed=true;
+  document.getElementById(`offer-${idx}`).innerHTML='';
+  document.getElementById(`reveal-${idx}`).innerHTML=`<div class="ans-reveal"><div class="reveal-label"><div class="chk-ic"><svg viewBox="0 0 10 10"><polyline points="2,5 4.5,7.5 8,3"/></svg></div>Answer</div><div class="reveal-ans">${sd.a}</div><div class="reveal-exp">${sd.e}</div>${sd.w?`<div class="reveal-why"><b>Why wrong:</b> ${sd.w}</div>`:''}</div>`;
+}
+
+function nextCard() {
+  if (curIdx < slides.length-1) curIdx++;
+  else { addSlide(); curIdx++; }
+  setTrackY(true); updateNav(); updateBookmarkBtn();
+  if (curIdx >= slides.length-1) addSlide();
+}
+function prevCard() {
+  if (curIdx>0){curIdx--;setTrackY(true);updateNav();updateBookmarkBtn();}
+}
+
+/* ═══════════════════════════════════════════════════
+   CODING REEL
+═══════════════════════════════════════════════════ */
+function getNextCode() {
+  const bank = CODE_BANK[codeLang];
+  const seen = seenCode[codeLang][codeDiff];
+  let pool = bank.filter(q => q.diff === codeDiff && !seen.has(q.q));
+  if (pool.length === 0) {
+    // All seen for this lang+diff — reset just this bucket
+    seenCode[codeLang][codeDiff] = new Set();
+    pool = bank.filter(q => q.diff === codeDiff);
+  }
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  seenCode[codeLang][codeDiff].add(q.q);
+  return q;
+}
+
+function setCodeTrackY(anim) {
+  codeTrack.style.transition = anim===false ? 'none' : 'transform 0.44s cubic-bezier(0.32,0,0.12,1)';
+  codeTrack.style.transform = `translateY(${-codeCurIdx * SLIDE_H}px)`;
+}
+
+function addCodeSlide() {
+  const qData = getNextCode();
+  const el = document.createElement('div');
+  el.className = 'reel-slide';
+  el.innerHTML = `<div class="slide-body"><div class="code-card"></div></div>`;
+  codeTrack.appendChild(el);
+  codeTrack.style.height = (codeSlides.length+1)*SLIDE_H+'px';
+  const sd = {...qData, element:el, tries:0, revealed:false};
+  codeSlides.push(sd);
+  renderCodeSlide(sd);
+}
+
+function renderCodeSlide(sd) {
+  const idx = codeSlides.indexOf(sd);
+  const card = sd.element.querySelector('.code-card');
+  card.innerHTML=`
+    <div class="code-cat-row">
+      <div class="code-pill">${codeLang}</div>
+      <span class="diff-dot" style="background:${DIFF_C[sd.diff]};margin-left:4px;"></span>
+      <span style="font-size:9px;font-weight:700;color:${DIFF_C[sd.diff]};font-family:'Lora',serif;text-transform:uppercase;">${sd.diff}</span>
+    </div>
+    <div class="code-q">${sd.q}</div>
+    <div>
+      <div class="ans-input-row">
+        <input class="code-ans-input" id="cinp-${idx}" placeholder="Type your answer..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+        <button class="code-check-btn" id="csub-${idx}" onclick="checkCode(${idx})">Check</button>
+      </div>
+      <div id="cfb-${idx}" style="min-height:18px;margin-top:8px;"></div>
+      <div id="coffer-${idx}"></div>
+      <div id="creveal-${idx}"></div>
+    </div>`;
+  card.querySelector('.code-ans-input').addEventListener('keydown', e => { if(e.key==='Enter') checkCode(idx); });
+}
+
+function checkCode(idx) {
+  const sd=codeSlides[idx]; if(sd.revealed) return;
+  const inp=document.getElementById(`cinp-${idx}`);
+  const fb=document.getElementById(`cfb-${idx}`);
+  const off=document.getElementById(`coffer-${idx}`);
+  if(!inp||!fb) return;
+  const user=inp.value.trim(); if(!user) return;
+  if(isCorrect(user,sd.a)){
+    fb.className='code-fb-correct'; fb.textContent='Correct — well done!';
+    streak++; score+=DIFF_PTS[sd.diff]||10;
+    document.getElementById('sv').textContent=streak;
+    document.getElementById('sc').textContent=score;
+    inp.disabled=true; document.getElementById(`csub-${idx}`).disabled=true;
+    document.getElementById(`creveal-${idx}`).innerHTML=`<div class="code-correct"><div class="reveal-label" style="color:#60d080;"><div class="chk-ic" style="background:#2a8a4a;"><svg viewBox="0 0 10 10"><polyline points="2,5 4.5,7.5 8,3"/></svg></div>Correct!</div><div class="code-reveal-exp">${sd.e}</div></div>`;
+    confetti();
+    setTimeout(()=>nextCodeCard(),1600);
+  } else {
+    sd.tries++; inp.value='';
+    if(sd.tries===1){
+      fb.className='code-fb-wrong'; fb.textContent='Not quite — try once more!';
+    } else {
+      streak=0; document.getElementById('sv').textContent=streak;
+      fb.className='code-fb-wrong'; fb.textContent='Incorrect again.';
+      inp.disabled=true; document.getElementById(`csub-${idx}`).disabled=true;
+      off.innerHTML=`<div class="offer-row"><button class="offer-btn try-btn" style="background:rgba(80,120,160,0.2);color:#78b8f0;border-color:rgba(80,140,200,0.3);" onclick="retryCode(${idx})">&#8635; Try Again</button><button class="offer-btn show-btn" onclick="showCodeAns(${idx})">Show Answer</button></div>`;
+    }
+  }
+}
+function retryCode(idx){
+  const sd=codeSlides[idx]; sd.tries=0; sd.revealed=false;
+  const fb=document.getElementById(`cfb-${idx}`); const off=document.getElementById(`coffer-${idx}`); const inp=document.getElementById(`cinp-${idx}`);
+  if(fb)fb.textContent=''; if(off)off.innerHTML='';
+  if(inp){inp.disabled=false;inp.value='';inp.focus();}
+}
+function showCodeAns(idx){
+  const sd=codeSlides[idx]; sd.revealed=true;
+  document.getElementById(`coffer-${idx}`).innerHTML='';
+  document.getElementById(`creveal-${idx}`).innerHTML=`<div class="code-reveal"><div class="reveal-label" style="color:#60d080;"><div class="chk-ic" style="background:#2a8a4a;"><svg viewBox="0 0 10 10"><polyline points="2,5 4.5,7.5 8,3"/></svg></div>Answer</div><div class="code-reveal-ans">${sd.a}</div><div class="code-reveal-exp">${sd.e}</div>${sd.w?`<div class="code-reveal-why"><b>Common mistake:</b> ${sd.w}</div>`:''}</div>`;
+}
+function nextCodeCard(){
+  if(codeCurIdx<codeSlides.length-1) codeCurIdx++;
+  else { addCodeSlide(); codeCurIdx++; }
+  setCodeTrackY(true);
+  if(codeCurIdx>=codeSlides.length-1) addCodeSlide();
+}
+function prevCodeCard(){
+  if(codeCurIdx>0){codeCurIdx--;setCodeTrackY(true);}
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION — VIEWS
+═══════════════════════════════════════════════════ */
+function showLangPicker() {
+  document.getElementById('lang-picker').classList.add('show');
+  document.getElementById('n-code').classList.add('on');
+  document.getElementById('n-feed').classList.remove('on');
+  document.getElementById('n-bm').classList.remove('on');
+}
+function hideLangPicker() {
+  document.getElementById('lang-picker').classList.remove('show');
+  document.getElementById('n-feed').classList.add('on');
+  document.getElementById('n-code').classList.remove('on');
+}
+function startCoding(lang) {
+  codeLang = lang;
+  codeDiff = document.querySelector('.cdb.on')?.dataset.d || 'Easy';
+  codeSlides = [];
+  codeCurIdx = 0;
+  codeTrack.innerHTML = '';
+  codeTrack.style.height = '0px';
+  document.getElementById('code-lang-badge').textContent = lang;
+  document.getElementById('lang-picker').classList.remove('show');
+  document.getElementById('code-reel-wrap').classList.add('show');
+  addCodeSlide();
+  addCodeSlide();
+  codeCurIdx = 0;
+  setCodeTrackY(false);
+}
+function exitCoding() {
+  document.getElementById('code-reel-wrap').classList.remove('show');
+  document.getElementById('n-feed').classList.add('on');
+  document.getElementById('n-code').classList.remove('on');
+}
+function showFeed() {
+  document.getElementById('bm-view').classList.remove('show');
+  document.getElementById('lang-picker').classList.remove('show');
+  document.getElementById('code-reel-wrap').classList.remove('show');
+  document.getElementById('n-feed').classList.add('on');
+  document.getElementById('n-bm').classList.remove('on');
+  document.getElementById('n-code').classList.remove('on');
+}
+function showBookmarks() {
+  const v=document.getElementById('bm-view'); const list=document.getElementById('bm-list');
+  v.classList.add('show');
+  document.getElementById('n-bm').classList.add('on');
+  document.getElementById('n-feed').classList.remove('on');
+  document.getElementById('n-code').classList.remove('on');
+  if(!bookmarks.length){list.innerHTML='<div class="no-bm">No saved questions yet.<br>Tap the bookmark icon on a card.</div>';return;}
+  list.innerHTML=bookmarks.map(b=>`<div class="bm-card"><div class="bm-cat" style="color:${CAT_CFG[b.cat]?.accent||'#2a5a8a'}">${b.cat||b.lang} &middot; ${b.diff||''}</div><div class="bm-q">${b.q}</div><div class="bm-a">&#8594; ${b.a}</div></div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   BOOKMARKS
+═══════════════════════════════════════════════════ */
+function toggleBookmark() {
+  const sd=slides[curIdx]; if(!sd) return;
+  const i=bookmarks.findIndex(b=>b.q===sd.q);
+  const btn=document.getElementById('bm-btn');
+  if(i>=0){bookmarks.splice(i,1);btn.classList.remove('saved');showToast('Removed');}
+  else{bookmarks.push({q:sd.q,a:sd.a,cat:sd.cat,diff:sd.diff});btn.classList.add('saved');showToast('Saved!');}
+  try{localStorage.setItem('rl_v6',JSON.stringify(bookmarks));}catch(e){}
+}
+function toggleCodeBookmark() {
+  const sd=codeSlides[codeCurIdx]; if(!sd) return;
+  const i=bookmarks.findIndex(b=>b.q===sd.q);
+  const btn=document.getElementById('code-bm-btn');
+  if(i>=0){bookmarks.splice(i,1);btn.style.opacity='0.5';showToast('Removed');}
+  else{bookmarks.push({q:sd.q,a:sd.a,lang:codeLang,cat:'Coding',diff:sd.diff});btn.style.opacity='1';showToast('Saved!');}
+  try{localStorage.setItem('rl_v6',JSON.stringify(bookmarks));}catch(e){}
+}
+function updateBookmarkBtn() {
+  const sd=slides[curIdx]; const btn=document.getElementById('bm-btn');
+  if(!sd){btn.classList.remove('saved');return;}
+  btn.classList.toggle('saved',bookmarks.some(b=>b.q===sd.q));
+}
+
+/* ═══════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════ */
+function isCorrect(user,ans){
+  const u=user.toLowerCase().trim(); const a=ans.toLowerCase().trim();
+  if(u===a) return true;
+  const un=parseFloat(u),an=parseFloat(a);
+  if(!isNaN(un)&&!isNaN(an)&&Math.abs(un-an)<0.01) return true;
+  const aw=a.split(/\s+/).filter(w=>w.length>2);
+  if(aw.length>0&&aw.every(w=>u.includes(w))) return true;
+  if(a.includes(u)&&u.length>2) return true;
+  return false;
+}
+function confetti(){
+  const layer=document.getElementById('confetti-layer');
+  const cols=['#c07030','#7aaa7a','#5a90c0','#b05060','#8060b0','#c09040','#fff'];
+  for(let i=0;i<55;i++){
+    const c=document.createElement('div'); c.className='cf';
+    const sz=5+Math.random()*9;
+    c.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};width:${sz}px;height:${sz}px;animation-duration:${0.85+Math.random()*1.4}s;animation-delay:${Math.random()*0.5}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    layer.appendChild(c); setTimeout(()=>c.remove(),2500);
+  }
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ═══════════════════════════════════════════════════
+   SWIPE — MAIN FEED
+═══════════════════════════════════════════════════ */
+let ty0=0, dragging=false, startTY=0;
+const reel=document.getElementById('reel');
+reel.addEventListener('touchstart',e=>{
+  if(document.activeElement.tagName==='INPUT') return;
+  ty0=e.touches[0].clientY; startTY=-curIdx*SLIDE_H; dragging=true; track.style.transition='none';
+},{passive:true});
+reel.addEventListener('touchmove',e=>{
+  if(!dragging) return;
+  const dy=e.touches[0].clientY-ty0;
+  const newY=startTY+dy;
+  const minY=-(slides.length-1)*SLIDE_H;
+  let cy=newY; if(newY>0)cy=newY*0.25; if(newY<minY)cy=minY+(newY-minY)*0.25;
+  track.style.transform=`translateY(${cy}px)`;
+},{passive:true});
+reel.addEventListener('touchend',e=>{
+  if(!dragging){dragging=false;return;} dragging=false;
+  const dy=e.changedTouches[0].clientY-ty0;
+  if(dy<-55)nextCard(); else if(dy>55)prevCard(); else setTrackY(true);
+},{passive:true});
+let wLock=false;
+reel.addEventListener('wheel',e=>{
+  e.preventDefault(); if(wLock||dragging) return; wLock=true;
+  if(e.deltaY>20)nextCard(); else if(e.deltaY<-20)prevCard();
+  setTimeout(()=>wLock=false,650);
+},{passive:false});
+
+/* ═══════════════════════════════════════════════════
+   SWIPE — CODE REEL
+═══════════════════════════════════════════════════ */
+let cty0=0, cdragging=false, cstartTY=0;
+const codeReel=document.getElementById('code-reel');
+codeReel.addEventListener('touchstart',e=>{
+  if(document.activeElement.tagName==='INPUT') return;
+  cty0=e.touches[0].clientY; cstartTY=-codeCurIdx*SLIDE_H; cdragging=true; codeTrack.style.transition='none';
+},{passive:true});
+codeReel.addEventListener('touchmove',e=>{
+  if(!cdragging) return;
+  const dy=e.touches[0].clientY-cty0;
+  const newY=cstartTY+dy;
+  const minY=-(codeSlides.length-1)*SLIDE_H;
+  let cy=newY; if(newY>0)cy=newY*0.25; if(newY<minY)cy=minY+(newY-minY)*0.25;
+  codeTrack.style.transform=`translateY(${cy}px)`;
+},{passive:true});
+codeReel.addEventListener('touchend',e=>{
+  if(!cdragging){cdragging=false;return;} cdragging=false;
+  const dy=e.changedTouches[0].clientY-cty0;
+  if(dy<-55)nextCodeCard(); else if(dy>55)prevCodeCard(); else setCodeTrackY(true);
+},{passive:true});
+let cwLock=false;
+codeReel.addEventListener('wheel',e=>{
+  e.preventDefault(); if(cwLock) return; cwLock=true;
+  if(e.deltaY>20)nextCodeCard(); else if(e.deltaY<-20)prevCodeCard();
+  setTimeout(()=>cwLock=false,650);
+},{passive:false});
+
+/* ═══════════════════════════════════════════════════
+   KEYBOARD
+═══════════════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(document.activeElement.tagName==='INPUT') return;
+  if(e.key==='ArrowDown'){
+    if(document.getElementById('code-reel-wrap').classList.contains('show')) nextCodeCard();
+    else nextCard();
+  }
+  if(e.key==='ArrowUp'){
+    if(document.getElementById('code-reel-wrap').classList.contains('show')) prevCodeCard();
+    else prevCard();
+  }
+});
+
+/* ═══════════════════════════════════════════════════
+   DIFF BUTTONS
+═══════════════════════════════════════════════════ */
+document.querySelectorAll('.db').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.db').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    diff = b.dataset.d;
+    slides = [];
+    curIdx = 0;
+    track.innerHTML = '';
+    track.style.height = '0px';
+    addSlide();
+    addSlide();
+    setTrackY(false);
+    updateNav();
+    updateBookmarkBtn();
+    updateProgress();
+    showToast(diff + ' mode');
+  });
+});
+document.querySelectorAll('.cdb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.cdb').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    codeDiff = b.dataset.d;
+    // Wipe slides and reload fresh for new difficulty
+    codeSlides = [];
+    codeCurIdx = 0;
+    codeTrack.innerHTML = '';
+    codeTrack.style.height = '0px';
+    addCodeSlide();
+    addCodeSlide();
+    codeCurIdx = 0;
+    setCodeTrackY(false);
+    showToast(codeLang + ' · ' + codeDiff);
+  });
+});
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+addSlide(); addSlide();
+setTrackY(false); updateNav(); updateBookmarkBtn();
+</script>
+</body>
+</html>
